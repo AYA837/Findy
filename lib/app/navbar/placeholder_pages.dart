@@ -1,8 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
-import '../core/auth_service.dart';
-import '../widgets/findy_bottom_nav.dart';
+import 'auth_service.dart';
+import 'findy_bottom_nav.dart';
 import 'placeholder_pages.dart'; // only valid if this file is also in lib/screens/
 
 /// MVP placeholder pages. Replace any of these with your real screen later;

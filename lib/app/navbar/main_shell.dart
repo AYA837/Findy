@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../core/auth_service.dart';
-import '../widgets/findy_bottom_nav.dart';
+import 'auth_service.dart';
+import 'findy_bottom_nav.dart';
 import 'placeholder_pages.dart'; // only valid if this file is also in lib/screens/
 
 /// Hosts the single bottom navigation bar and the main sections.

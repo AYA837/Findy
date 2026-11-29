@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../core/auth_service.dart';
+import 'auth_service.dart';
 
 /// Main navigation destinations (shown inside the bottom bar).
 enum NavTab { home, search, profile, admin, community }
