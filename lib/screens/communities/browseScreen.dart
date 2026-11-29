@@ -1,4 +1,3 @@
-
 // ============================================================================
 // community_browse_page.dart
 // ----------------------------------------------------------------------------
@@ -182,8 +181,15 @@ class CommunityBrowsePage extends StatelessWidget {
               accentColor: AppColors.lostAccent,
               items: lost,
               onSeeAll: () {
-                // TODO(navigation): open the full list of LOST items
-                // of this community.
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => LostItemsPage(
+                      communityName: communityName,
+                      items: lost,
+                    ),
+                  ),
+                );
               },
               onItemTap: _openItemDetails,
             ),
@@ -196,30 +202,33 @@ class CommunityBrowsePage extends StatelessWidget {
               accentColor: AppColors.foundAccent,
               items: found,
               onSeeAll: () {
-               Navigator.push(
-              context,
-              PageRouteBuilder(
-                pageBuilder: (context, animation, secondaryAnimation) =>
-                    const FoundItemsPage(),
-                transitionsBuilder:
-                    (context, animation, secondaryAnimation, child) {
-                      const begin = Offset(1.0, 0.0); // Start from bottom
-                      const end = Offset.zero; // End at normal position
-                      const curve = Curves.easeInOutCubicEmphasized;
+                Navigator.push(
+                  context,
+                  PageRouteBuilder(
+                    pageBuilder: (context, animation, secondaryAnimation) =>
+                        FoundItemsPage(
+                          communityName: communityName,
+                          items: found,
+                        ),
+                    transitionsBuilder:
+                        (context, animation, secondaryAnimation, child) {
+                          const begin = Offset(1.0, 0.0);
+                          const end = Offset.zero;
+                          const curve = Curves.easeInOutCubicEmphasized;
 
-                      var tween = Tween(
-                        begin: begin,
-                        end: end,
-                      ).chain(CurveTween(curve: curve));
+                          final tween = Tween(
+                            begin: begin,
+                            end: end,
+                          ).chain(CurveTween(curve: curve));
 
-                      return SlideTransition(
-                        position: animation.drive(tween),
-                        child: child,
-                      );
-                    },
-                transitionDuration: const Duration(milliseconds: 500),
-              ),
-            );
+                          return SlideTransition(
+                            position: animation.drive(tween),
+                            child: child,
+                          );
+                        },
+                    transitionDuration: const Duration(milliseconds: 500),
+                  ),
+                );
               },
               onItemTap: _openItemDetails,
             ),
@@ -284,8 +293,6 @@ class BrowseHeader extends StatelessWidget {
     );
   }
 }
-
-
 
 //----------------------------------------------------------------------------
 
@@ -407,32 +414,7 @@ class _SectionHeader extends StatelessWidget {
         _CountBadge(count: count),
         const Spacer(), // pushes "See all" to the far right
         TextButton(
-          onPressed: () {
-            Navigator.push(
-              context,
-              PageRouteBuilder(
-                pageBuilder: (context, animation, secondaryAnimation) =>
-                    const LostItemsPage(),
-                transitionsBuilder:
-                    (context, animation, secondaryAnimation, child) {
-                      const begin = Offset(1.0, 0.0); // Start from bottom
-                      const end = Offset.zero; // End at normal position
-                      const curve = Curves.easeInOutCubicEmphasized;
-
-                      var tween = Tween(
-                        begin: begin,
-                        end: end,
-                      ).chain(CurveTween(curve: curve));
-
-                      return SlideTransition(
-                        position: animation.drive(tween),
-                        child: child,
-                      );
-                    },
-                transitionDuration: const Duration(milliseconds: 500),
-              ),
-            );
-          },
+          onPressed: onSeeAll,
           style: TextButton.styleFrom(
             foregroundColor: AppColors.accentText,
             padding: EdgeInsets.zero,
