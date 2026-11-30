@@ -29,6 +29,10 @@
 
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:hello_ensia/features/auth/login_screen.dart';
+
+// TODO: adjust this path/class name to match your real login page file.
+
 
 // ----------------------------------------------------------------------------
 // 1. DESIGN TOKENS
@@ -126,6 +130,7 @@ class ProfilePage extends StatelessWidget {
   final VoidCallback? onChangePhotoTap;
   final VoidCallback? onSeeAllPostedTap;
   final VoidCallback? onSeeAllLostTap;
+  final VoidCallback? onLogoutTap;
   final ValueChanged<ProfileItem>? onItemTap;
 
   const ProfilePage({
@@ -140,6 +145,7 @@ class ProfilePage extends StatelessWidget {
     this.onChangePhotoTap,
     this.onSeeAllPostedTap,
     this.onSeeAllLostTap,
+    this.onLogoutTap,
     this.onItemTap,
   });
 
@@ -217,12 +223,35 @@ class ProfilePage extends StatelessWidget {
             ),
             _ItemsSliver(items: lostItems, onItemTap: onItemTap),
 
+            // ---- Logout button, centered at the bottom of the page --------
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.only(top: _S.xl),
+                // Center -> puts the button in the middle of the page width.
+                child: Center(
+                  child: _LogoutButton(onTap: () => _logout(context)),
+                ),
+              ),
+            ),
+
             // Bottom space so the last tile is never hidden behind the
             // floating "+" button / navbar of the app shell.
             const SliverToBoxAdapter(child: SizedBox(height: 120)),
           ],
         ),
       ),
+    );
+  }
+
+  /// Logout flow: 1) let the BL do its work (clear session / token),
+  /// 2) open the login page on top of the current one.
+  void _logout(BuildContext context) {
+    // TODO(BL): sign the user out here (or inside onLogoutTap).
+    onLogoutTap?.call();
+
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => LoginScreen()),
     );
   }
 }
@@ -288,6 +317,47 @@ class _TopBar extends StatelessWidget {
                 color: _C.accent, size: 30),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Centered "Log out" pill. The tap is detected by a GestureDetector and
+/// forwarded to the outside (the page itself contains no logout logic).
+class _LogoutButton extends StatelessWidget {
+  final VoidCallback? onTap;
+  const _LogoutButton({this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap, // TODO(BL): sign the user out and go to the login page.
+      behavior: HitTestBehavior.opaque, // the whole pill area is tappable
+      child: Container(
+        padding: const EdgeInsets.symmetric(
+          horizontal: _S.xl,
+          vertical: _S.md,
+        ),
+        decoration: BoxDecoration(
+          color: _C.lostBg,
+          borderRadius: BorderRadius.circular(30),
+          border: Border.all(color: _C.lostFg),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min, // pill hugs its content
+          children: [
+            const Icon(Icons.logout_rounded, color: _C.lostFg, size: 20),
+            const SizedBox(width: _S.sm),
+            Text(
+              'Log out',
+              style: GoogleFonts.plusJakartaSans(
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
+                color: _C.lostFg,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
