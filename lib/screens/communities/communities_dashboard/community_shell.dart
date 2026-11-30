@@ -119,6 +119,7 @@ class _CommunityShellState extends State<CommunityShell> {
         // Phone layout: bottom navigation.
         return Scaffold(
           appBar: AppBar(
+            automaticallyImplyLeading: false,
             title: Text(AppData.instance.name),
             actions: [
               Padding(
