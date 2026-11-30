@@ -7,6 +7,7 @@ import '../../shared_widgets/password_text_field.dart';
 import '../../shared_widgets/primary_button.dart';
 import 'auth_validator.dart';
 import 'enterprise_signup_screen.dart';
+import 'forgot_password_screen.dart';
 
 class EnterpriseLoginScreen extends StatefulWidget {
   const EnterpriseLoginScreen({super.key});
@@ -83,6 +84,22 @@ class _EnterpriseLoginScreenState extends State<EnterpriseLoginScreen> {
                   PasswordTextField(
                     controller: _passwordController,
                     validator: AuthValidator.password,
+                  ),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: TextButton(
+                      onPressed: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) =>
+                              const ForgotPasswordScreen(isEnterprise: true),
+                        ),
+                      ),
+                      child: const Text(
+                        'Forgot Password?',
+                        style: TextStyle(color: AppColors.accent),
+                      ),
+                    ),
                   ),
                   const SizedBox(height: 24),
                   PrimaryButton(text: 'Login', onPressed: _login),

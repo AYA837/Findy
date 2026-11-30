@@ -7,6 +7,7 @@ import '../../shared_widgets/primary_button.dart';
 import 'auth_validator.dart';
 import 'signup_screen.dart';
 import 'enterprise_login_screen.dart';
+import 'forgot_password_screen.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -130,17 +131,15 @@ class _LoginScreenState extends State<LoginScreen> {
                 Align(
                   alignment: Alignment.centerRight,
                   child: TextButton(
-                    onPressed: () {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text(
-                            'Demo mode: password reset is not available.',
-                          ),
-                        ),
-                      );
-                    },
+                    onPressed: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) =>
+                            const ForgotPasswordScreen(isEnterprise: false),
+                      ),
+                    ),
                     child: const Text(
-                      'Forgot password?',
+                      'Forgot Password?',
                       style: TextStyle(color: AppColors.accent),
                     ),
                   ),
