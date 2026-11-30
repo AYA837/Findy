@@ -4,21 +4,21 @@ import 'admin_shell.dart';
 
 import 'admin_dashboard.dart';
 
-
 class FindyAdminApp extends StatelessWidget {
   const FindyAdminApp({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final scheme = ColorScheme.fromSeed(
-      seedColor: FindyColors.primary,
-      brightness: Brightness.dark,
-    ).copyWith(
-      primary: FindyColors.primary,
-      onPrimary: Colors.white,
-      secondary: FindyColors.accent,
-      surface: FindyColors.bg,
-    );
+    final scheme =
+        ColorScheme.fromSeed(
+          seedColor: FindyColors.primary,
+          brightness: Brightness.dark,
+        ).copyWith(
+          primary: FindyColors.primary,
+          onPrimary: Colors.white,
+          secondary: FindyColors.accent,
+          surface: FindyColors.bg,
+        );
 
     return MaterialApp(
       title: 'Findy Admin',
