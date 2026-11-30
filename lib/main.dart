@@ -7,15 +7,15 @@ import 'screens/home/homePage.dart' hide AppColors;
 import 'core/constants/app_colors.dart';
 
 // MY AUTHENTICATION SCREENS
-import 'features/auth/screens/login_screen.dart';
-import 'features/auth/screens/signup_screen.dart';
-import 'features/auth/screens/enterprise_login_screen.dart';
-import 'features/auth/screens/enterprise_signup_screen.dart';
+import 'features/auth/login_screen.dart';
+import 'features/auth/signup_screen.dart';
+import 'features/auth/enterprise_login_screen.dart';
+import 'features/auth/enterprise_signup_screen.dart';
 
 // MY OTHER SCREENS
-import 'features/community/screens/create_community_screen.dart';
-import 'features/found_item/screens/post_found_item_screen.dart';
-import 'features/lost_item/screens/post_lost_item_screen.dart';
+import 'features/community/create_community_screen.dart';
+import 'features/items/post_found_item_screen.dart';
+import 'features/items/post_lost_item_screen.dart';
 import 'screens/communities/browseScreen.dart';
 import 'screens/communities/communities_dashboard/community_shell.dart';
 

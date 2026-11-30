@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/constants/app_colors.dart';
-import '../../../widgets/custom_back_button.dart';
-import '../../../widgets/custom_text_field.dart';
-import '../../../widgets/primary_button.dart';
-import '../models/community.dart';
-import '../validators/community_validator.dart';
+import '../../core/constants/app_colors.dart';
+import '../../shared_widgets/custom_back_button.dart';
+import '../../shared_widgets/custom_text_field.dart';
+import '../../shared_widgets/primary_button.dart';
+import 'community.dart';
+import 'community_validator.dart';
 
 class CreateCommunityScreen extends StatefulWidget {
   const CreateCommunityScreen({super.key});

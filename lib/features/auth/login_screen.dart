@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/constants/app_colors.dart';
-import '../../../widgets/custom_text_field.dart';
-import '../../../widgets/password_text_field.dart';
-import '../../../widgets/primary_button.dart';
-import '../validators/auth_validator.dart';
+import '../../core/constants/app_colors.dart';
+import '../../shared_widgets/custom_text_field.dart';
+import '../../shared_widgets/password_text_field.dart';
+import '../../shared_widgets/primary_button.dart';
+import 'auth_validator.dart';
 import 'signup_screen.dart';
 import 'enterprise_login_screen.dart';
 

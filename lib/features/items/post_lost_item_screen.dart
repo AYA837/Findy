@@ -3,14 +3,14 @@ import 'package:image_picker/image_picker.dart';
 
 import 'dart:typed_data';
 
-import '../../../core/constants/app_colors.dart';
-import '../../../widgets/custom_back_button.dart';
-import '../../../widgets/custom_text_field.dart';
-import '../../../widgets/primary_button.dart';
-import '../models/lost_item.dart';
-import '../validators/lost_item_validator.dart';
-import '../widgets/category_selector.dart';
-import '../widgets/photo_upload_area.dart';
+import '../../core/constants/app_colors.dart';
+import '../../shared_widgets/custom_back_button.dart';
+import '../../shared_widgets/custom_text_field.dart';
+import '../../shared_widgets/primary_button.dart';
+import 'lost_item.dart';
+import 'lost_item_validator.dart';
+import 'category_selector.dart';
+import 'photo_upload_area.dart';
 
 class PostLostItemScreen extends StatefulWidget {
   const PostLostItemScreen({super.key});

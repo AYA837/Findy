@@ -3,10 +3,10 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
-import '../../../core/constants/app_colors.dart';
-import '../../../widgets/custom_back_button.dart';
-import '../../../widgets/custom_text_field.dart';
-import '../../../widgets/primary_button.dart';
+import '../../core/constants/app_colors.dart';
+import '../../shared_widgets/custom_back_button.dart';
+import '../../shared_widgets/custom_text_field.dart';
+import '../../shared_widgets/primary_button.dart';
 
 class PostFoundItemScreen extends StatefulWidget {
   const PostFoundItemScreen({super.key});

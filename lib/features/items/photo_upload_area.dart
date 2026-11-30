@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'dart:typed_data';
 
-import '../../../core/constants/app_colors.dart';
+import '../../core/constants/app_colors.dart';
 
 class PhotoUploadArea extends StatelessWidget {
   final Uint8List? imageBytes;
