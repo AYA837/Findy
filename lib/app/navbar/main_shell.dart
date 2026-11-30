@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:hello_ensia/admin/admin_app.dart';
 
 import 'auth_service.dart';
 import 'findy_bottom_nav.dart';
-import 'placeholder_pages.dart'; // only valid if this file is also in lib/screens/
+import '/../../screens/home/HomePage.dart';
+import 'placeholder_pages.dart';
+ // only valid if this file is also in lib/screens/
 
 /// Hosts the single bottom navigation bar and the main sections.
 /// Swap any placeholder in [_pageFor] with your existing screen
@@ -39,10 +42,10 @@ class _MainShellState extends State<MainShell> {
   }
 
   Widget _pageFor(NavTab tab) => switch (tab) {
-    NavTab.home => const HomePage(key: ValueKey('home')),
+    NavTab.home => const HomePage(),
     NavTab.search => const SearchPage(key: ValueKey('search')),
     NavTab.profile => const ProfilePage(key: ValueKey('profile')),
-    NavTab.admin => const AdminDashboardPage(key: ValueKey('admin')),
+    NavTab.admin => const FindyAdminApp(),
     NavTab.community => const CommunityAdminPage(key: ValueKey('community')),
   };
 

@@ -3,12 +3,12 @@ import 'package:flutter/material.dart';
 
 import 'auth_service.dart';
 import 'findy_bottom_nav.dart';
-import 'placeholder_pages.dart'; // only valid if this file is also in lib/screens/
+ // only valid if this file is also in lib/screens/
 
 /// MVP placeholder pages. Replace any of these with your real screen later;
 /// delete the matching class when you do.
 
-class HomePage extends StatelessWidget {
+/*class HomePage extends StatelessWidget {
   const HomePage({super.key});
   @override
   Widget build(BuildContext context) => const _PagePlaceholder(
@@ -16,7 +16,7 @@ class HomePage extends StatelessWidget {
     description: 'Your community feed: recently lost and found items near you.',
     icon: Icons.home_outlined,
   );
-}
+}*/
 
 class SearchPage extends StatelessWidget {
   const SearchPage({super.key});
