@@ -153,7 +153,7 @@ class ProfilePage extends StatelessWidget {
         // builds the long lists (more efficient than Column + ListView).
         child: CustomScrollView(
           slivers: [
-            // ---- Title row: "Your profile" + settings icon ---------------
+            // ---- Title row: back button + "Your profile" + settings icon --
             SliverToBoxAdapter(
               child: _TopBar(onSettingsTap: onSettingsTap),
             ),
@@ -231,7 +231,9 @@ class ProfilePage extends StatelessWidget {
 // 4. PRIVATE WIDGETS (one per visual block)
 // ----------------------------------------------------------------------------
 
-/// "Your profile" title + settings button.
+/// Back button (left) + "Your profile" title + settings button (right).
+/// The back button pops the current route, so it returns to whichever page
+/// navigated here. maybePop does nothing if there is no previous page.
 class _TopBar extends StatelessWidget {
   final VoidCallback? onSettingsTap;
   const _TopBar({this.onSettingsTap});
@@ -241,17 +243,44 @@ class _TopBar extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(_S.lg, _S.lg, _S.sm, _S.lg),
       child: Row(
-        // Pushes the title to the left and the icon to the right.
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Text(
-            'Your profile',
-            style: GoogleFonts.plusJakartaSans(
-              fontSize: 30,
-              fontWeight: FontWeight.w800,
-              color: _C.textPrimary,
+          // ---- Back button: returns to whatever page opened this one ----
+          Material(
+            color: _C.card,
+            shape: const CircleBorder(
+              side: BorderSide(color: _C.cardBorder),
+            ),
+            child: InkWell(
+              customBorder: const CircleBorder(),
+              onTap: () => Navigator.maybePop(context),
+              child: const Padding(
+                padding: EdgeInsets.all(10),
+                child: Icon(
+                  Icons.arrow_back_ios_new_rounded,
+                  size: 18,
+                  color: _C.textPrimary,
+                ),
+              ),
             ),
           ),
+          const SizedBox(width: _S.md),
+
+          // ---- Title (takes the remaining width, pushes settings right) --
+          Expanded(
+            child: Text(
+              'Your profile',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: GoogleFonts.plusJakartaSans(
+                fontSize: 30,
+                fontWeight: FontWeight.w800,
+                color: _C.textPrimary,
+              ),
+            ),
+          ),
+
+          // ---- Settings button ----
           IconButton(
             onPressed: onSettingsTap,
             tooltip: 'Settings', // accessibility

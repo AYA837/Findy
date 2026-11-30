@@ -8,8 +8,7 @@
 //   1. Data models          -> ItemStatus, ItemCategory, ReportedItem
 //   2. CommunityBrowsePage  -> the screen itself (assembles the widgets)
 //   3. Small reusable widgets, each with ONE responsibility:
-//        - BrowseHeader (+ _LivePill)
-//        - ItemSearchBar
+//        - BrowseHeader (back button + title)
 //        - ItemsSectionCard (+ _SectionHeader, _CountBadge)
 //        - ItemListTile
 //
@@ -164,10 +163,10 @@ class CommunityBrowsePage extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.all(_pagePadding),
           children: [
-            // TODO(navigation): add a back button here (or in an AppBar) to
-            // return to the Home page.
             // TODO(backend): receive the community id from the Home page and
             // use it to load this community's name, live status and items.
+            // The header contains the back button that returns to whatever
+            // page opened this one.
             BrowseHeader(communityName: communityName, isLive: isLive),
             const SizedBox(height: 20),
 
@@ -249,7 +248,9 @@ class CommunityBrowsePage extends StatelessWidget {
 // ============================================================================
 
 // ----------------------------------------------------------------------------
-// BrowseHeader: "Browse in" + community name on the left, Live pill on the right
+// BrowseHeader: back button on the left, then "Browse in" + community name.
+// The back button pops the current route, so it returns to whichever page
+// navigated here. maybePop does nothing if there is no previous page.
 // ----------------------------------------------------------------------------
 class BrowseHeader extends StatelessWidget {
   final String communityName;
@@ -264,8 +265,29 @@ class BrowseHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
+        // ---- Back button: returns to whatever page opened this one ----
+        Material(
+          color: AppColors.surface,
+          shape: const CircleBorder(
+            side: BorderSide(color: AppColors.surfaceBorder),
+          ),
+          child: InkWell(
+            customBorder: const CircleBorder(),
+            onTap: () => Navigator.maybePop(context),
+            child: const Padding(
+              padding: EdgeInsets.all(10),
+              child: Icon(
+                Icons.arrow_back_ios_new_rounded,
+                size: 18,
+                color: AppColors.textPrimary,
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(width: 14),
+
         // ---- Title block (takes all the remaining width) ----
         Expanded(
           child: Column(

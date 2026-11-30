@@ -17,7 +17,8 @@
 // ============================================================================
 
 import 'package:flutter/material.dart';
-import 'package:hello_ensia/screens/communities/browseScreen.dart';
+import '../../screens/communities/browseScreen.dart';
+import '../../profile/profile_screen.dart';
 
 // ============================================================================
 // 1. COLORS
@@ -191,9 +192,12 @@ class HomePage extends StatelessWidget {
         onBrowseTap: () => Navigator.pushNamed(context, '/community-browse'),
         onAddTap: () => _showPostItemChoices(context),
         onProfileTap: () {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Profile is not connected yet.')),
-          );
+        Navigator.push(
+  context,
+  MaterialPageRoute(
+    builder: (context) =>const  ProfilePage(),
+  ),
+);
         },
       ),
       // Stack lets us float the custom bottom navigation bar above the list.
