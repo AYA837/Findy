@@ -134,10 +134,68 @@ class HomePage extends StatelessWidget {
   // Space reserved at the bottom so the last item is not hidden by the nav bar.
   static const double _bottomSpacing = 120;
 
+  void _showPostItemChoices(BuildContext context) {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: AppColors.surface,
+      builder: (sheetContext) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text(
+                'What would you like to post?',
+                style: TextStyle(
+                  color: AppColors.textPrimary,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 12),
+              ListTile(
+                leading: const Icon(
+                  Icons.search,
+                  color: AppColors.primaryLight,
+                ),
+                title: const Text('I lost something'),
+                onTap: () {
+                  Navigator.pop(sheetContext);
+                  Navigator.pushNamed(context, '/post-lost-item');
+                },
+              ),
+              ListTile(
+                leading: const Icon(
+                  Icons.check_circle_outline,
+                  color: AppColors.primaryLight,
+                ),
+                title: const Text('I found something'),
+                onTap: () {
+                  Navigator.pop(sheetContext);
+                  Navigator.pushNamed(context, '/post-found-item');
+                },
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
+      bottomNavigationBar: HomeBottomNavBar(
+        onHomeTap: () {},
+        onBrowseTap: () => Navigator.pushNamed(context, '/community-browse'),
+        onAddTap: () => _showPostItemChoices(context),
+        onProfileTap: () {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Profile is not connected yet.')),
+          );
+        },
+      ),
       // Stack lets us float the custom bottom navigation bar above the list.
       body: Stack(
         children: [
