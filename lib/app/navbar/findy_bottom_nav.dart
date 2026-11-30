@@ -3,24 +3,18 @@ import 'package:flutter/material.dart';
 import 'auth_service.dart';
 
 /// Main navigation destinations (shown inside the bottom bar).
-enum NavTab { home, search, profile, admin, community }
+enum NavTab { home, profile, admin, community }
 
 /// Tabs visible for a role. Admin and Community buttons are mutually exclusive.
 List<NavTab> navTabsFor(UserRole role) => switch (role) {
-      UserRole.user => const [NavTab.home, NavTab.search, NavTab.profile],
-      UserRole.admin => const [
-          NavTab.home,
-          NavTab.search,
-          NavTab.profile,
-          NavTab.admin,
-        ],
-      UserRole.communityAdmin => const [
-          NavTab.home,
-          NavTab.search,
-          NavTab.profile,
-          NavTab.community,
-        ],
-    };
+  UserRole.user => const [NavTab.home, NavTab.profile],
+  UserRole.admin => const [NavTab.home, NavTab.profile, NavTab.admin],
+  UserRole.communityAdmin => const [
+    NavTab.home,
+    NavTab.profile,
+    NavTab.community,
+  ],
+};
 
 /// Colors taken from the Findy dark/crimson design. Point these to your theme
 /// if you already have a central color file.
@@ -43,13 +37,22 @@ class _NavSpec {
 
 const Map<NavTab, _NavSpec> _specs = {
   NavTab.home: _NavSpec(Icons.home_outlined, Icons.home_rounded, 'Home'),
-  NavTab.search: _NavSpec(Icons.search_rounded, Icons.search_rounded, 'Search'),
-  NavTab.profile:
-      _NavSpec(Icons.person_outline_rounded, Icons.person_rounded, 'Profile'),
-  NavTab.admin: _NavSpec(Icons.admin_panel_settings_outlined,
-      Icons.admin_panel_settings, 'Admin'),
-  NavTab.community:
-      _NavSpec(Icons.groups_outlined, Icons.groups_rounded, 'Community'),
+
+  NavTab.profile: _NavSpec(
+    Icons.person_outline_rounded,
+    Icons.person_rounded,
+    'Profile',
+  ),
+  NavTab.admin: _NavSpec(
+    Icons.admin_panel_settings_outlined,
+    Icons.admin_panel_settings,
+    'Admin',
+  ),
+  NavTab.community: _NavSpec(
+    Icons.groups_outlined,
+    Icons.groups_rounded,
+    'Community',
+  ),
 };
 
 /// Reusable bottom navigation bar with a centered, elevated PLUS button.
@@ -79,16 +82,16 @@ class FindyBottomNav extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.of(context).padding.bottom; // safe area
-    final left = tabs.take(2).toList();
-    final right = tabs.skip(2).toList();
+    final left = tabs.take(1).toList();
+    final right = tabs.skip(1).toList();
 
     Widget item(NavTab t) => Expanded(
-          child: _NavItem(
-            spec: _specs[t]!,
-            selected: t == current,
-            onTap: () => onTabSelected(t),
-          ),
-        );
+      child: _NavItem(
+        spec: _specs[t]!,
+        selected: t == current,
+        onTap: () => onTabSelected(t),
+      ),
+    );
 
     return Material(
       color: FindyNavColors.background,
@@ -101,7 +104,9 @@ class FindyBottomNav extends StatelessWidget {
               child: Container(
                 padding: EdgeInsets.only(bottom: bottomInset),
                 decoration: const BoxDecoration(
-                  border: Border(top: BorderSide(color: FindyNavColors.divider)),
+                  border: Border(
+                    top: BorderSide(color: FindyNavColors.divider),
+                  ),
                 ),
                 child: Row(
                   children: [
@@ -126,7 +131,9 @@ class FindyBottomNav extends StatelessWidget {
                       shape: BoxShape.circle,
                       color: FindyNavColors.accent,
                       border: Border.all(
-                          color: FindyNavColors.background, width: 4),
+                        color: FindyNavColors.background,
+                        width: 4,
+                      ),
                       boxShadow: const [
                         BoxShadow(
                           color: FindyNavColors.accentGlow,
@@ -135,8 +142,11 @@ class FindyBottomNav extends StatelessWidget {
                         ),
                       ],
                     ),
-                    child: const Icon(Icons.add_rounded,
-                        color: Colors.white, size: 30),
+                    child: const Icon(
+                      Icons.add_rounded,
+                      color: Colors.white,
+                      size: 30,
+                    ),
                   ),
                 ),
               ),
@@ -161,8 +171,7 @@ class _NavItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color =
-        selected ? FindyNavColors.active : FindyNavColors.inactive;
+    final color = selected ? FindyNavColors.active : FindyNavColors.inactive;
     return Semantics(
       button: true,
       selected: selected,
@@ -173,8 +182,11 @@ class _NavItem extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(selected ? spec.activeIcon : spec.icon,
-                color: color, size: 24),
+            Icon(
+              selected ? spec.activeIcon : spec.icon,
+              color: color,
+              size: 24,
+            ),
             const SizedBox(height: 4),
             Text(
               spec.label,
