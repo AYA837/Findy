@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:hello_ensia/admin/admin_app.dart';
+import 'package:hello_ensia/screens/communities/communities_dashboard/community_app.dart';
 
 import 'auth_service.dart';
 import 'findy_bottom_nav.dart';
-import '/../../screens/home/HomePage.dart';
-import 'placeholder_pages.dart';
- // only valid if this file is also in lib/screens/
+import 'placeholder_pages.dart'; // only valid if this file is also in lib/screens/
+import '/screens/home/homePage.dart';
 
 /// Hosts the single bottom navigation bar and the main sections.
 /// Swap any placeholder in [_pageFor] with your existing screen
@@ -43,17 +43,16 @@ class _MainShellState extends State<MainShell> {
 
   Widget _pageFor(NavTab tab) => switch (tab) {
     NavTab.home => const HomePage(),
-    NavTab.search => const SearchPage(key: ValueKey('search')),
     NavTab.profile => const ProfilePage(key: ValueKey('profile')),
     NavTab.admin => const FindyAdminApp(),
-    NavTab.community => const CommunityAdminPage(key: ValueKey('community')),
+    NavTab.community => const FindyCommunityApp(),
   };
-
   void _openCreate() {
     // Pushed on top of the shell: full screen, no second nav bar,
     // back button returns to the section you were on.
-    Navigator.of(context)
-        .push(MaterialPageRoute<void>(builder: (_) => const CreatePage()));
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute<void>(builder: (_) => const CreatePage()));
   }
 
   @override
@@ -74,12 +73,14 @@ class _MainShellState extends State<MainShell> {
           index: index,
           children: [for (final t in tabs) _pageFor(t)],
         ),
-        bottomNavigationBar: FindyBottomNav(
-          tabs: tabs,
-          current: tabs[index],
-          onTabSelected: (t) => setState(() => _tab = t),
-          onCreate: _openCreate,
-        ),
+        bottomNavigationBar: (_tab == NavTab.admin || _tab == NavTab.community)
+            ? null
+            : FindyBottomNav(
+                tabs: tabs,
+                current: tabs[index],
+                onTabSelected: (t) => setState(() => _tab = t),
+                onCreate: _openCreate,
+              ),
       ),
     );
   }
