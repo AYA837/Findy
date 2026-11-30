@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hello_ensia/app/navbar/main_shell.dart';
 
 import 'admin_dashboard.dart';
 import 'admin_management.dart';
@@ -13,7 +14,7 @@ class AdminShell extends StatefulWidget {
 }
 
 class _AdminShellState extends State<AdminShell> {
-  int _index = 0;
+  int _index = 1;
 
   static const _titles = [
     'Main App',
@@ -49,9 +50,7 @@ class _AdminShellState extends State<AdminShell> {
     if (i == 0) {
       Navigator.push(
         context,
-        MaterialPageRoute(
-          builder: (context) => const MainAppPage(),
-        ),
+        MaterialPageRoute(builder: (context) => const MainShell()),
       );
     } else {
       setState(() => _index = i);
@@ -82,10 +81,7 @@ class _AdminShellState extends State<AdminShell> {
     final body = Center(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 1200),
-        child: KeyedSubtree(
-          key: ValueKey(_index),
-          child: _page(),
-        ),
+        child: KeyedSubtree(key: ValueKey(_index), child: _page()),
       ),
     );
 
@@ -98,10 +94,7 @@ class _AdminShellState extends State<AdminShell> {
               selectedIndex: _index,
               onDestinationSelected: _go,
               leading: const Padding(
-                padding: EdgeInsets.symmetric(
-                  vertical: 20,
-                  horizontal: 12,
-                ),
+                padding: EdgeInsets.symmetric(vertical: 20, horizontal: 12),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -125,10 +118,7 @@ class _AdminShellState extends State<AdminShell> {
                   ),
               ],
             ),
-            const VerticalDivider(
-              width: 1,
-              color: FindyColors.border,
-            ),
+            const VerticalDivider(width: 1, color: FindyColors.border),
             Expanded(child: body),
           ],
         ),
