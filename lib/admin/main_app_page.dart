@@ -2,9 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'admin_dashboard.dart';
 
-
 import 'admin_shell.dart';
-
 
 class MainAppPage extends StatelessWidget {
   const MainAppPage({super.key});
@@ -40,19 +38,13 @@ class MainAppPage extends StatelessWidget {
                 const SizedBox(height: 16),
                 const Text(
                   'Welcome to Findy',
-                  style: TextStyle(
-                    fontSize: 30,
-                    fontWeight: FontWeight.w900,
-                  ),
+                  style: TextStyle(fontSize: 30, fontWeight: FontWeight.w900),
                 ),
                 const SizedBox(height: 8),
                 const Text(
                   'Helping people find what matters.',
                   textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: FindyColors.muted,
-                    fontSize: 15,
-                  ),
+                  style: TextStyle(color: FindyColors.muted, fontSize: 15),
                 ),
                 const SizedBox(height: 40),
                 _RoleCard(
@@ -105,11 +97,7 @@ class _RoleCard extends StatelessWidget {
           padding: const EdgeInsets.all(20),
           child: Row(
             children: [
-              Icon(
-                icon,
-                color: FindyColors.accent,
-                size: 36,
-              ),
+              Icon(icon, color: FindyColors.accent, size: 36),
               const SizedBox(width: 18),
               Expanded(
                 child: Column(
@@ -125,9 +113,7 @@ class _RoleCard extends StatelessWidget {
                     const SizedBox(height: 5),
                     Text(
                       subtitle,
-                      style: const TextStyle(
-                        color: FindyColors.muted,
-                      ),
+                      style: const TextStyle(color: FindyColors.muted),
                     ),
                   ],
                 ),

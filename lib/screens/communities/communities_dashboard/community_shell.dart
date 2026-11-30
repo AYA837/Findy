@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:hello_ensia/app/navbar/main_shell.dart';
 
-import 'main_app_page.dart';
 import 'community_home.dart';
 import 'community_items.dart';
 import 'community_members.dart';
@@ -14,15 +14,9 @@ class CommunityShell extends StatefulWidget {
 }
 
 class _CommunityShellState extends State<CommunityShell> {
-  int _index = 0;
+  int _index = 1;
 
-  static const _titles = [
-    'Main App',
-    'Home',
-    'Items',
-    'Members',
-    'Settings',
-  ];
+  static const _titles = ['Main App', 'Home', 'Items', 'Members', 'Settings'];
 
   static const _icons = [
     Icons.home_outlined,
@@ -34,11 +28,9 @@ class _CommunityShellState extends State<CommunityShell> {
 
   void _go(int i) {
     if (i == 0) {
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (context) => const MainAppPage(),
-        ),
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute(builder: (context) => const MainShell()),
+        (route) => false,
       );
     } else {
       setState(() => _index = i);
@@ -48,7 +40,7 @@ class _CommunityShellState extends State<CommunityShell> {
   Widget _page() {
     switch (_index) {
       case 0:
-        return const MainAppPage();
+        return const MainShell();
       case 1:
         return HomePage(onNavigate: _go);
       case 2:
@@ -74,10 +66,7 @@ class _CommunityShellState extends State<CommunityShell> {
         final body = Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 1200),
-            child: KeyedSubtree(
-              key: ValueKey(_index),
-              child: _page(),
-            ),
+            child: KeyedSubtree(key: ValueKey(_index), child: _page()),
           ),
         );
 
@@ -120,10 +109,7 @@ class _CommunityShellState extends State<CommunityShell> {
                       ),
                   ],
                 ),
-                const VerticalDivider(
-                  width: 1,
-                  color: FindyColors.border,
-                ),
+                const VerticalDivider(width: 1, color: FindyColors.border),
                 Expanded(child: body),
               ],
             ),
@@ -161,10 +147,7 @@ class _CommunityShellState extends State<CommunityShell> {
 
               // Other community pages.
               for (var i = 1; i < _titles.length; i++)
-                NavigationDestination(
-                  icon: Icon(_icons[i]),
-                  label: _titles[i],
-                ),
+                NavigationDestination(icon: Icon(_icons[i]), label: _titles[i]),
             ],
           ),
         );
@@ -195,17 +178,12 @@ class _DeletedView extends StatelessWidget {
               const SizedBox(height: 12),
               const Text(
                 'Community deleted',
-                style: TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.w800,
-                ),
+                style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
               ),
               const SizedBox(height: 6),
               const Text(
                 'This community no longer exists.',
-                style: TextStyle(
-                  color: FindyColors.muted,
-                ),
+                style: TextStyle(color: FindyColors.muted),
               ),
               const SizedBox(height: 18),
               FilledButton(
