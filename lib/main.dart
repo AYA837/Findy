@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'admin/admin_app.dart';
 
 // TEAMMATE'S HOME SCREEN
 import 'screens/home/homePage.dart' hide AppColors;
@@ -65,6 +66,7 @@ class MyApp extends StatelessWidget {
 
         // TEAMMATE'S REAL HOME SCREEN
         '/normal-home': (context) => const HomePage(),
+        '/admin-home': (context) => const FindyAdminApp(),
         '/community-browse': (context) => const CommunityBrowsePage(),
         '/community-dashboard': (context) => const CommunityShell(),
 

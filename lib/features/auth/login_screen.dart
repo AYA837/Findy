@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../app/navbar/auth_service.dart';
 import '../../core/constants/app_colors.dart';
 import '../../shared_widgets/custom_text_field.dart';
 import '../../shared_widgets/password_text_field.dart';
@@ -35,7 +36,16 @@ class _LoginScreenState extends State<LoginScreen> {
     await Future<void>.delayed(const Duration(milliseconds: 400));
     if (!mounted) return;
     setState(() => _isLoading = false);
-    Navigator.pushNamedAndRemoveUntil(context, '/normal-home', (_) => false);
+
+    final isAdmin =
+        _emailController.text.trim().toLowerCase() ==
+        AuthService.adminEmail.toLowerCase();
+    AuthService.instance.setRole(isAdmin ? UserRole.admin : UserRole.user);
+    Navigator.pushNamedAndRemoveUntil(
+      context,
+      isAdmin ? '/admin-home' : '/normal-home',
+      (_) => false,
+    );
   }
 
   @override
