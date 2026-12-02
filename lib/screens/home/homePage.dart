@@ -127,7 +127,9 @@ const List<DiscoverCommunity> _sampleDiscover = [
 // details itself, which keeps it short and easy to read.
 // ============================================================================
 class HomePage extends StatelessWidget {
-  const HomePage({super.key});
+  const HomePage({super.key, this.isAdmin = false});
+
+  final bool isAdmin;
 
   // Horizontal padding shared by every section of the page.
   static const double _horizontalPadding = 22;
@@ -192,13 +194,23 @@ class HomePage extends StatelessWidget {
         onBrowseTap: () => Navigator.pushNamed(context, '/community-browse'),
         onAddTap: () => _showPostItemChoices(context),
         onProfileTap: () {
-        Navigator.push(
-  context,
-  MaterialPageRoute(
-    builder: (context) =>const  ProfilePage(),
-  ),
-);
+          if (isAdmin) {
+            Navigator.pop(context);
+            return;
+          }
+
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (context) => const ProfilePage()),
+          );
         },
+        profileLabel: isAdmin ? 'Dashboard' : 'Profile',
+        profileIcon: isAdmin
+            ? Icons.dashboard_outlined
+            : Icons.person_outline_rounded,
+        activeProfileIcon: isAdmin
+            ? Icons.dashboard_rounded
+            : Icons.person_rounded,
       ),
       // Stack lets us float the custom bottom navigation bar above the list.
       body: Stack(
@@ -214,7 +226,10 @@ class HomePage extends StatelessWidget {
               ),
               children: [
                 // TODO(backend): pass the real user name (from auth/profile).
-                const HomeHeader(userName: '[Your name]', initials: 'AB'),
+                HomeHeader(
+                  userName: isAdmin ? 'Findy Admin' : '[Your name]',
+                  initials: isAdmin ? 'FA' : 'AB',
+                ),
                 const SizedBox(height: 20),
 
                 // TODO(backend): filter the communities list as the user types.
@@ -699,6 +714,9 @@ class HomeBottomNavBar extends StatelessWidget {
   final VoidCallback onBrowseTap;
   final VoidCallback onAddTap;
   final VoidCallback onProfileTap;
+  final String profileLabel;
+  final IconData profileIcon;
+  final IconData activeProfileIcon;
 
   const HomeBottomNavBar({
     super.key,
@@ -706,6 +724,9 @@ class HomeBottomNavBar extends StatelessWidget {
     required this.onBrowseTap,
     required this.onAddTap,
     required this.onProfileTap,
+    this.profileLabel = 'Profile',
+    this.profileIcon = Icons.person_outline_rounded,
+    this.activeProfileIcon = Icons.person_rounded,
   });
 
   static const double _barHeight = 72;
@@ -754,9 +775,9 @@ class HomeBottomNavBar extends StatelessWidget {
                   // Empty space where the floating "+" button sits.
                   const SizedBox(width: _buttonSize),
                   _NavItem(
-                    icon: Icons.person_outline_rounded,
-                    activeIcon: Icons.person_rounded,
-                    label: 'Profile',
+                    icon: profileIcon,
+                    activeIcon: activeProfileIcon,
+                    label: profileLabel,
                     onTap: onProfileTap,
                   ),
                 ],

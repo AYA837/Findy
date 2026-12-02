@@ -12,7 +12,7 @@ class ItemsPage extends StatefulWidget {
 
 class _ItemsPageState extends State<ItemsPage> {
   String _query = '';
-  ReportType? _filter; // null = all
+  ReportType? _filter;
 
   Widget _filterChip(String label, ReportType? value) {
     return ChoiceChip(
@@ -30,23 +30,21 @@ class _ItemsPageState extends State<ItemsPage> {
       builder: (context, _) {
         final q = _query.trim().toLowerCase();
 
-        // Pinned reports first, then newest.
         final list = AppData.instance.sortedReports.where((r) {
           if (_filter != null && r.type != _filter) return false;
           if (q.isEmpty) return true;
 
           return r.name.toLowerCase().contains(q) ||
               r.category.toLowerCase().contains(q) ||
-              r.location.toLowerCase().contains(q);
+              r.location.toLowerCase().contains(q) ||
+              r.reporter.toLowerCase().contains(q) ||
+              r.reporterPhone.toLowerCase().contains(q);
         }).toList();
 
         return ListView(
           padding: const EdgeInsets.all(20),
           children: [
-            const PageHeader(
-              title: 'Lost & Found Items',
-              subtitle: 'Browse',
-            ),
+            const PageHeader(title: 'Lost & Found Items', subtitle: 'Browse'),
             TextField(
               onChanged: (v) => setState(() => _query = v),
               decoration: const InputDecoration(
@@ -88,11 +86,7 @@ class _ItemsPageState extends State<ItemsPage> {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      ItemThumb(
-                        r.category,
-                        size: 56,
-                        photoPath: r.photoPath,
-                      ),
+                      ItemThumb(r.category, size: 56, photoPath: r.photoPath),
                       const SizedBox(width: 14),
                       Expanded(
                         child: Column(
@@ -124,10 +118,7 @@ class _ItemsPageState extends State<ItemsPage> {
                             Wrap(
                               spacing: 8,
                               runSpacing: 6,
-                              children: [
-                                typeChip(r.type),
-                                statusChip(r),
-                              ],
+                              children: [typeChip(r.type), statusChip(r)],
                             ),
                             const SizedBox(height: 8),
                             Text(
@@ -138,12 +129,40 @@ class _ItemsPageState extends State<ItemsPage> {
                               ),
                             ),
                             Text(
-                              fmtDate(r.date),
+                              'Reported by: ${r.reporter}',
                               style: const TextStyle(
                                 color: FindyColors.muted,
                                 fontSize: 12.5,
                               ),
                             ),
+                            if (r.reporterPhone.isNotEmpty)
+                              Text(
+                                'Reporter phone: ${r.reporterPhone}',
+                                style: const TextStyle(
+                                  color: FindyColors.muted,
+                                  fontSize: 12.5,
+                                ),
+                              ),
+                            Text(
+                              'Reported on: ${fmtDate(r.date)}',
+                              style: const TextStyle(
+                                color: FindyColors.muted,
+                                fontSize: 12.5,
+                              ),
+                            ),
+                            if (r.type == ReportType.found &&
+                                r.handedOverTo != null)
+                              const Padding(
+                                padding: EdgeInsets.only(top: 5),
+                                child: Text(
+                                  'Handover information recorded',
+                                  style: TextStyle(
+                                    color: FindyColors.accent,
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
                           ],
                         ),
                       ),
@@ -159,7 +178,7 @@ class _ItemsPageState extends State<ItemsPage> {
 }
 
 // ---------------------------------------------------------------------------
-// Resolve / return dialog: who took the item, their phone, and when.
+// Resolve / handover dialog
 // ---------------------------------------------------------------------------
 
 class ResolveInfo {
@@ -174,21 +193,28 @@ class _ResolveDialog extends StatefulWidget {
   const _ResolveDialog({
     required this.report,
     this.initialName = '',
+    this.initialPhone = '',
   });
 
   final Report report;
   final String initialName;
+  final String initialPhone;
 
   @override
   State<_ResolveDialog> createState() => _ResolveDialogState();
 }
 
 class _ResolveDialogState extends State<_ResolveDialog> {
-  late final TextEditingController _name =
-      TextEditingController(text: widget.initialName);
+  late final TextEditingController _name = TextEditingController(
+    text: widget.initialName,
+  );
 
-  final _phone = TextEditingController();
+  late final TextEditingController _phone = TextEditingController(
+    text: widget.initialPhone,
+  );
+
   final _formKey = GlobalKey<FormState>();
+
   DateTime _date = DateTime.now();
 
   @override
@@ -215,11 +241,7 @@ class _ResolveDialogState extends State<_ResolveDialog> {
     if (_formKey.currentState!.validate()) {
       Navigator.pop(
         context,
-        ResolveInfo(
-          _name.text.trim(),
-          _phone.text.trim(),
-          _date,
-        ),
+        ResolveInfo(_name.text.trim(), _phone.text.trim(), _date),
       );
     }
   }
@@ -230,9 +252,7 @@ class _ResolveDialogState extends State<_ResolveDialog> {
 
     return AlertDialog(
       backgroundColor: FindyColors.card,
-      title: Text(
-        found ? 'Who took this item?' : 'Who recovered this item?',
-      ),
+      title: Text(found ? 'Who took this item?' : 'Who recovered this item?'),
       content: SizedBox(
         width: 380,
         child: Form(
@@ -242,15 +262,17 @@ class _ResolveDialogState extends State<_ResolveDialog> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Record the hand-over of "${widget.report.name}".',
+                found
+                    ? 'Record who received "${widget.report.name}".'
+                    : 'Record who recovered "${widget.report.name}".',
                 style: const TextStyle(color: FindyColors.muted),
               ),
               const SizedBox(height: 14),
               TextFormField(
                 controller: _name,
                 autofocus: true,
-                decoration: const InputDecoration(
-                  labelText: 'Full name',
+                decoration: InputDecoration(
+                  labelText: found ? 'Receiver full name' : 'Full name',
                 ),
                 validator: (v) =>
                     (v ?? '').trim().isEmpty ? 'Name is required' : null,
@@ -259,9 +281,7 @@ class _ResolveDialogState extends State<_ResolveDialog> {
               TextFormField(
                 controller: _phone,
                 keyboardType: TextInputType.phone,
-                decoration: const InputDecoration(
-                  labelText: 'Phone number',
-                ),
+                decoration: const InputDecoration(labelText: 'Phone number'),
                 validator: (v) =>
                     (v ?? '').trim().isEmpty ? 'Phone is required' : null,
               ),
@@ -282,9 +302,7 @@ class _ResolveDialogState extends State<_ResolveDialog> {
         ),
         FilledButton(
           onPressed: _submit,
-          child: Text(
-            found ? 'Mark as returned' : 'Mark as resolved',
-          ),
+          child: Text(found ? 'Record handover' : 'Mark as resolved'),
         ),
       ],
     );
@@ -296,32 +314,32 @@ class _ResolveDialogState extends State<_ResolveDialog> {
 // ---------------------------------------------------------------------------
 
 class ReportDetailPage extends StatelessWidget {
-  const ReportDetailPage({
-    super.key,
-    required this.report,
-  });
+  const ReportDetailPage({super.key, required this.report});
 
   final Report report;
 
+  /// Lost: resolve the report.
+  /// Found: record the receiver without changing report status.
   Future<void> _resolve(
     BuildContext context, {
     String initialName = '',
+    String initialPhone = '',
   }) async {
     final info = await showDialog<ResolveInfo>(
       context: context,
       builder: (_) => _ResolveDialog(
         report: report,
         initialName: initialName,
+        initialPhone: initialPhone,
       ),
     );
 
-    if (info != null) {
-      AppData.instance.resolveReport(
-        report,
-        info.name,
-        info.phone,
-        info.date,
-      );
+    if (info == null) return;
+
+    if (report.type == ReportType.lost) {
+      AppData.instance.resolveReport(report, info.name, info.phone, info.date);
+    } else {
+      AppData.instance.recordHandover(report, info.name, info.phone, info.date);
     }
   }
 
@@ -330,7 +348,9 @@ class ReportDetailPage extends StatelessWidget {
       context,
       title: 'Reject return report?',
       message:
-          'The item will go back to Open. ${report.returnReportedBy ?? 'The member'} will not be recorded as having received it.',
+          'The item will go back to Open. '
+          '${report.returnReportedBy ?? 'The member'} '
+          'will not be recorded as having received it.',
       confirmLabel: 'Reject',
     );
 
@@ -344,7 +364,8 @@ class ReportDetailPage extends StatelessWidget {
       context,
       title: 'Remove this report?',
       message:
-          '"${report.name}" will be removed from the community. Use this for spam or inappropriate reports.',
+          '"${report.name}" will be removed from the community. '
+          'Use this for spam or inappropriate reports.',
       confirmLabel: 'Remove',
     );
 
@@ -357,7 +378,6 @@ class ReportDetailPage extends StatelessWidget {
     }
   }
 
-  // Pick an image and save its bytes.
   Future<void> _addPhoto(BuildContext context) async {
     final photo = await pickPhoto(context);
 
@@ -369,9 +389,7 @@ class ReportDetailPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Report details'),
-      ),
+      appBar: AppBar(title: const Text('Report details')),
       body: ListenableBuilder(
         listenable: AppData.instance,
         builder: (context, _) {
@@ -380,8 +398,9 @@ class ReportDetailPage extends StatelessWidget {
           final review = report.status == ReportStatus.pendingReview;
           final resolved = report.status == ReportStatus.resolved;
 
-          // This is now Uint8List image data, not a file path.
           final photo = report.photoPath;
+
+          final hasHandover = found && report.handedOverTo != null;
 
           final placeholder = Center(
             child: Icon(
@@ -405,8 +424,6 @@ class ReportDetailPage extends StatelessWidget {
                       borderRadius: BorderRadius.circular(20),
                       border: Border.all(color: FindyColors.border),
                     ),
-
-                    // IMPORTANT: Image.memory instead of Image.file.
                     child: photo == null
                         ? placeholder
                         : Image.memory(
@@ -421,13 +438,8 @@ class ReportDetailPage extends StatelessWidget {
                     alignment: Alignment.centerLeft,
                     child: TextButton.icon(
                       onPressed: () => _addPhoto(context),
-                      icon: const Icon(
-                        Icons.add_a_photo_outlined,
-                        size: 18,
-                      ),
-                      label: Text(
-                        photo == null ? 'Add photo' : 'Change photo',
-                      ),
+                      icon: const Icon(Icons.add_a_photo_outlined, size: 18),
+                      label: Text(photo == null ? 'Add photo' : 'Change photo'),
                     ),
                   ),
                   Row(
@@ -454,26 +466,31 @@ class ReportDetailPage extends StatelessWidget {
                   const SizedBox(height: 8),
                   Wrap(
                     spacing: 8,
-                    children: [
-                      typeChip(report.type),
-                      statusChip(report),
-                    ],
+                    children: [typeChip(report.type), statusChip(report)],
                   ),
                   const SizedBox(height: 12),
+
+                  // Original report information
                   FindyCard(
                     child: Column(
                       children: [
                         InfoRow('Category', report.category),
-                        InfoRow('Date', fmtDate(report.date)),
+                        InfoRow('Report date', fmtDate(report.date)),
                         InfoRow('Location', report.location),
                         InfoRow('Reported by', report.reporter),
+                        InfoRow(
+                          'Reporter phone',
+                          report.reporterPhone.isEmpty
+                              ? '-'
+                              : report.reporterPhone,
+                        ),
                         InfoRow('Description', report.description),
                         InfoRow('Status', statusLabel(report)),
                       ],
                     ),
                   ),
 
-                  // A member says the item was returned: admin verifies it.
+                  // Member says the lost item was recovered.
                   if (review) ...[
                     const SizedBox(height: 12),
                     FindyCard(
@@ -488,14 +505,8 @@ class ReportDetailPage extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(height: 6),
-                          InfoRow(
-                            'Member',
-                            report.returnReportedBy ?? '-',
-                          ),
-                          InfoRow(
-                            'Note',
-                            report.returnNote ?? '-',
-                          ),
+                          InfoRow('Member', report.returnReportedBy ?? '-'),
+                          InfoRow('Note', report.returnNote ?? '-'),
                           const SizedBox(height: 8),
                           Row(
                             children: [
@@ -522,28 +533,25 @@ class ReportDetailPage extends StatelessWidget {
                     ),
                   ],
 
-                  // Hand-over details, entered by the admin on resolve.
-                  if (resolved) ...[
+                  // Recovery information for LOST reports.
+                  if (resolved && !found) ...[
                     const SizedBox(height: 12),
                     FindyCard(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            found ? 'Taken by' : 'Recovered by',
-                            style: const TextStyle(
+                          const Text(
+                            'Recovery information',
+                            style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w800,
                             ),
                           ),
                           const SizedBox(height: 6),
-                          InfoRow('Name', report.resolvedBy ?? '-'),
+                          InfoRow('Recovered by', report.resolvedBy ?? '-'),
+                          InfoRow('Phone', report.resolvedByPhone ?? '-'),
                           InfoRow(
-                            'Phone',
-                            report.resolvedByPhone ?? '-',
-                          ),
-                          InfoRow(
-                            'Date',
+                            'Recovery date',
                             report.resolvedOn == null
                                 ? '-'
                                 : fmtDate(report.resolvedOn!),
@@ -553,25 +561,74 @@ class ReportDetailPage extends StatelessWidget {
                     ),
                   ],
 
+                  // Handover information for FOUND reports.
+                  if (hasHandover) ...[
+                    const SizedBox(height: 12),
+                    FindyCard(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'Handover information',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          InfoRow('Received by', report.handedOverTo ?? '-'),
+                          InfoRow(
+                            'Receiver phone',
+                            report.handedOverToPhone ?? '-',
+                          ),
+                          InfoRow(
+                            'Handover date',
+                            report.handedOverOn == null
+                                ? '-'
+                                : fmtDate(report.handedOverOn!),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+
                   const SizedBox(height: 16),
-                  if (open) ...[
+
+                  // LOST: only open lost reports can be resolved.
+                  if (open && !found) ...[
                     FilledButton.icon(
                       onPressed: () => _resolve(context),
                       icon: const Icon(Icons.check_circle),
+                      label: const Text('Mark as resolved'),
+                    ),
+                    const SizedBox(height: 10),
+                  ],
+
+                  // FOUND: record the person who received it.
+                  // Its status remains Open.
+                  if (open && found) ...[
+                    FilledButton.icon(
+                      onPressed: () => _resolve(
+                        context,
+                        initialName: report.handedOverTo ?? '',
+                        initialPhone: report.handedOverToPhone ?? '',
+                      ),
+                      icon: const Icon(Icons.handshake),
                       label: Text(
-                        found ? 'Mark as returned' : 'Mark as resolved',
+                        hasHandover
+                            ? 'Update handover information'
+                            : 'Record who took this item',
                       ),
                     ),
                     const SizedBox(height: 10),
                   ],
+
                   OutlinedButton.icon(
                     onPressed: () => AppData.instance.togglePin(report),
                     icon: Icon(
                       report.pinned ? Icons.push_pin : Icons.push_pin_outlined,
                     ),
-                    label: Text(
-                      report.pinned ? 'Unpin' : 'Pin to top',
-                    ),
+                    label: Text(report.pinned ? 'Unpin' : 'Pin to top'),
                   ),
                   const SizedBox(height: 10),
                   OutlinedButton.icon(

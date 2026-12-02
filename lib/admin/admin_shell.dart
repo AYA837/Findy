@@ -44,12 +44,12 @@ class _AdminShellState extends State<AdminShell> {
     Icons.person_outline,
   ];
 
-  // Main App opens the normal user homepage.
+  // Keep the admin shell underneath the main app so its dashboard is one tap away.
   void _go(int i) {
     if (i == 0) {
       Navigator.push(
         context,
-        MaterialPageRoute(builder: (context) => const HomePage()),
+        MaterialPageRoute(builder: (context) => const HomePage(isAdmin: true)),
       );
     } else {
       setState(() => _index = i);
