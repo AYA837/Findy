@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:hello_ensia/app/navbar/main_shell.dart';
+import '/screens/home/homePage.dart' hide AppColors;
 
 import 'admin_dashboard.dart';
 import 'admin_management.dart';
 import 'found_items.dart';
-import 'main_app_page.dart';
 
 class AdminShell extends StatefulWidget {
   const AdminShell({super.key});
@@ -45,12 +44,12 @@ class _AdminShellState extends State<AdminShell> {
     Icons.person_outline,
   ];
 
-  // Main App opens separately without the Admin navigation.
+  // Main App opens the normal user homepage.
   void _go(int i) {
     if (i == 0) {
       Navigator.push(
         context,
-        MaterialPageRoute(builder: (context) => const MainShell()),
+        MaterialPageRoute(builder: (context) => const HomePage()),
       );
     } else {
       setState(() => _index = i);
