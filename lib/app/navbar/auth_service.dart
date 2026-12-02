@@ -29,6 +29,8 @@ class AuthService extends ChangeNotifier {
   AuthService._();
   static final AuthService instance = AuthService._();
 
+  static const String adminEmail = 'admin@findy.app';
+
   /// <<< Change this to start the app as another role. >>>
   static const UserRole initialRole = UserRole.user;
 

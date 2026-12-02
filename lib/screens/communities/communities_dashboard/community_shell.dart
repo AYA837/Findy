@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:hello_ensia/app/navbar/main_shell.dart';
+import 'package:hello_ensia/features/auth/login_screen.dart';
 
 import 'community_home.dart';
 import 'community_items.dart';
@@ -14,12 +14,11 @@ class CommunityShell extends StatefulWidget {
 }
 
 class _CommunityShellState extends State<CommunityShell> {
-  int _index = 1;
+  int _index = 0;
 
-  static const _titles = ['Main App', 'Home', 'Items', 'Members', 'Settings'];
+  static const _titles = ['Home', 'Items', 'Members', 'Settings'];
 
   static const _icons = [
-    Icons.home_outlined,
     Icons.dashboard_outlined,
     Icons.inventory_2_outlined,
     Icons.people_outline,
@@ -27,25 +26,24 @@ class _CommunityShellState extends State<CommunityShell> {
   ];
 
   void _go(int i) {
-    if (i == 0) {
-      Navigator.of(context).pushAndRemoveUntil(
-        MaterialPageRoute(builder: (context) => const MainShell()),
-        (route) => false,
-      );
-    } else {
-      setState(() => _index = i);
-    }
+    setState(() => _index = i);
+  }
+
+  void _logout() {
+    Navigator.pushAndRemoveUntil(
+      context,
+      MaterialPageRoute(builder: (context) => LoginScreen()),
+      (route) => false,
+    );
   }
 
   Widget _page() {
     switch (_index) {
       case 0:
-        return const MainShell();
-      case 1:
         return HomePage(onNavigate: _go);
-      case 2:
+      case 1:
         return const ItemsPage();
-      case 3:
+      case 2:
         return const MembersPage();
       default:
         return const SettingsPage();
@@ -70,6 +68,7 @@ class _CommunityShellState extends State<CommunityShell> {
           ),
         );
 
+        // Desktop layout: sidebar navigation.
         if (wide) {
           return Scaffold(
             body: Row(
@@ -110,7 +109,27 @@ class _CommunityShellState extends State<CommunityShell> {
                   ],
                 ),
                 const VerticalDivider(width: 1, color: FindyColors.border),
-                Expanded(child: body),
+                Expanded(
+                  child: Column(
+                    children: [
+                      Expanded(child: body),
+                      Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: TextButton.icon(
+                            onPressed: _logout,
+                            icon: const Icon(Icons.logout_rounded),
+                            label: const Text('Log out'),
+                            style: TextButton.styleFrom(
+                              foregroundColor: FindyColors.accent,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ],
             ),
           );
@@ -122,6 +141,14 @@ class _CommunityShellState extends State<CommunityShell> {
             automaticallyImplyLeading: false,
             title: Text(AppData.instance.name),
             actions: [
+              IconButton(
+                onPressed: _logout,
+                tooltip: 'Log out',
+                icon: const Icon(
+                  Icons.logout_rounded,
+                  color: FindyColors.accent,
+                ),
+              ),
               Padding(
                 padding: const EdgeInsets.only(right: 12),
                 child: CommunityImage(
@@ -140,14 +167,7 @@ class _CommunityShellState extends State<CommunityShell> {
             labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
             onDestinationSelected: _go,
             destinations: [
-              // Main App: opens a separate page.
-              const NavigationDestination(
-                icon: Icon(Icons.home_outlined),
-                label: 'Main App',
-              ),
-
-              // Other community pages.
-              for (var i = 1; i < _titles.length; i++)
+              for (var i = 0; i < _titles.length; i++)
                 NavigationDestination(icon: Icon(_icons[i]), label: _titles[i]),
             ],
           ),
