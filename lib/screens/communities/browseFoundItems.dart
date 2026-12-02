@@ -18,22 +18,19 @@
 //   ReportedItem, ItemCategory, ItemStatus, ItemSearchBar, ItemListTile
 // Colors come from app_colors.dart (AppColors).
 //
-// NOTE: Navigation and backend logic are NOT implemented here.
-//       Every place that needs them is marked with a "TODO".
+// NOTE: Backend integration is not implemented here.
 // ============================================================================
 
 import 'package:flutter/material.dart';
 
 import '/../../theme/app_colors.dart';
 import '/../../Widgets/resuableWidgets.dart';
-import 'browseScreen.dart';
-
+import 'package:hello_ensia/screens/communities/browseScreen.dart';
+import 'package:hello_ensia/screens/communities/reported_item.dart';
 
 // ---- Temporary sample data (UI preview only) -------------------------------
 // TODO(backend): remove this and load ALL lost items of the community
 // (with pagination, see the note in LostItemsPage.build).
-
-
 
 final List<ReportedItem> _sampleLostItems = [
   ReportedItem(
@@ -138,10 +135,7 @@ class _FoundItemsPageState extends State<FoundItemsPage> {
               _LostItemsHeader(
                 communityName: widget.communityName,
                 count: visibleItems.length,
-                onBack: () {
-                  // TODO(navigation): go back to the community browse page
-                  // (e.g. Navigator.pop(context)).
-                },
+                onBack: () => Navigator.of(context).maybePop(),
               ),
               const SizedBox(height: 20),
 
@@ -168,8 +162,7 @@ class _FoundItemsPageState extends State<FoundItemsPage> {
                     : _LostItemsListCard(
                         items: visibleItems,
                         onItemTap: (item) {
-                          // TODO(navigation): open the item details page,
-                          // passing item.id.
+                          openReportedItemDetails(context, item);
                         },
                         onEndReached: () {
                           // TODO(backend): load the next page of lost items

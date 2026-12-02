@@ -5,7 +5,7 @@
 // It lists the community's LOST items and FOUND items (UI only).
 //
 // FILE STRUCTURE
-//   1. Data models          -> ItemStatus, ItemCategory, ReportedItem
+//   1. Data models          -> reported_item.dart
 //   2. CommunityBrowsePage  -> the screen itself (assembles the widgets)
 //   3. Small reusable widgets, each with ONE responsibility:
 //        - BrowseHeader (back button + title)
@@ -14,72 +14,16 @@
 //
 // Colors come from app_colors.dart (AppColors).
 //
-// NOTE: Navigation and backend logic are NOT implemented here.
-//       Every place that needs them is marked with a "TODO".
+// NOTE: Backend integration is not implemented here.
 // ============================================================================
 
 import 'package:flutter/material.dart';
 import 'package:hello_ensia/screens/communities/browseFoundItems.dart';
 import 'package:hello_ensia/screens/communities/browseLostItems.dart';
+import 'package:hello_ensia/screens/communities/item_details_page.dart';
+import 'package:hello_ensia/screens/communities/reported_item.dart';
 
 import '../../theme/app_colors.dart';
-
-// ============================================================================
-// 1. DATA MODELS
-// ----------------------------------------------------------------------------
-// Plain Dart types describing what the UI displays.
-// ============================================================================
-
-/// Whether an item was lost by someone, or found by someone.
-enum ItemStatus { lost, found }
-
-/// Category of an item. Each category knows its own label and icon, so the UI
-/// never needs a big if/else to pick them.
-/// TODO(backend): add the categories your API supports (bags, ID cards, ...).
-///
-///
-enum ItemCategory {
-  wallets('Wallets', Icons.account_balance_wallet_outlined),
-  phones('Phones', Icons.smartphone_rounded),
-  keys('Keys', Icons.vpn_key_outlined),
-  tech('Tech', Icons.power_outlined);
-
-  final String label; // text shown in the subtitle
-  final IconData icon; // icon shown inside the square tile
-
-  const ItemCategory(this.label, this.icon);
-}
-
-/// One lost or found item reported inside a community.
-class ReportedItem {
-  final String id; // needed later to open the item details page
-  final String title; // e.g. "Black leather wallet"
-  final ItemCategory category;
-  final String location; // e.g. "Library"
-  final DateTime reportedAt; // when the post was created
-  final ItemStatus status;
-
-  const ReportedItem({
-    required this.id,
-    required this.title,
-    required this.category,
-    required this.location,
-    required this.reportedAt,
-    required this.status,
-  });
-
-  /// Subtitle shown under the title, e.g. "Wallets · Library".
-  String get subtitle => '${category.label} · $location';
-
-  /// Short relative time shown on the right, e.g. "2h", "1d".
-  String get timeAgo {
-    final diff = DateTime.now().difference(reportedAt);
-    if (diff.inMinutes < 1) return 'now';
-    if (diff.inHours < 1) return '${diff.inMinutes}m';
-    if (diff.inDays < 1) return '${diff.inHours}h';
-    return '${diff.inDays}d';
-  }
-}
 
 // ---- Temporary sample data (UI preview only) -------------------------------
 // TODO(backend): remove these and load the real items of the community
@@ -112,6 +56,9 @@ final List<ReportedItem> _sampleFoundItems = [
     location: 'Cafeteria',
     reportedAt: DateTime.now().subtract(const Duration(hours: 5)),
     status: ItemStatus.found,
+    description:
+        'Two keys and a red leather tag. Handed to nobody yet, kept safe by the finder.',
+    contactName: 'Finder name',
   ),
   ReportedItem(
     id: 'found-2',
@@ -190,7 +137,7 @@ class CommunityBrowsePage extends StatelessWidget {
                   ),
                 );
               },
-              onItemTap: _openItemDetails,
+              onItemTap: (item) => _openItemDetails(context, item),
             ),
             const SizedBox(height: 18),
 
@@ -229,7 +176,7 @@ class CommunityBrowsePage extends StatelessWidget {
                   ),
                 );
               },
-              onItemTap: _openItemDetails,
+              onItemTap: (item) => _openItemDetails(context, item),
             ),
           ],
         ),
@@ -238,9 +185,27 @@ class CommunityBrowsePage extends StatelessWidget {
   }
 
   /// Shared handler for tapping any item (lost or found).
-  void _openItemDetails(ReportedItem item) {
-    // TODO(navigation): open the item details page, passing item.id.
+  void _openItemDetails(BuildContext context, ReportedItem item) {
+    openReportedItemDetails(context, item);
   }
+}
+
+void openReportedItemDetails(BuildContext context, ReportedItem item) {
+  Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) => ItemDetailsPage(
+        title: item.title,
+        category: item.category.label,
+        categoryIcon: item.category.icon,
+        location: item.location,
+        reportedAt: item.reportedAt,
+        isFound: item.status == ItemStatus.found,
+        description: item.description,
+        contactName: item.contactName,
+        contactPhone: item.contactPhone,
+      ),
+    ),
+  );
 }
 
 // ============================================================================

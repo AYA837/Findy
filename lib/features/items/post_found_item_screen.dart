@@ -19,6 +19,7 @@ class _PostFoundItemScreenState extends State<PostFoundItemScreen> {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
   final _locationController = TextEditingController();
+  final _communityNameController = TextEditingController();
   final _descriptionController = TextEditingController();
   final _finderNameController = TextEditingController();
   final _contactController = TextEditingController();
@@ -43,6 +44,7 @@ class _PostFoundItemScreenState extends State<PostFoundItemScreen> {
   void dispose() {
     _nameController.dispose();
     _locationController.dispose();
+    _communityNameController.dispose();
     _descriptionController.dispose();
     _finderNameController.dispose();
     _contactController.dispose();
@@ -268,6 +270,13 @@ class _PostFoundItemScreenState extends State<PostFoundItemScreen> {
                 label: 'Where did you find it?',
                 hint: 'Location in this community',
                 validator: (value) => _requiredValue(value, 'Location'),
+              ),
+              const SizedBox(height: 16),
+              CustomTextField(
+                controller: _communityNameController,
+                label: 'Community name',
+                hint: 'e.g. Ensia Campus',
+                validator: (value) => _requiredValue(value, 'Community name'),
               ),
               const SizedBox(height: 16),
               CustomTextField(

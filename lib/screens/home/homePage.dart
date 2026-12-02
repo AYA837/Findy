@@ -12,13 +12,14 @@
 //        - JoinedCommunityCard, DiscoverCommunityTile
 //        - HomeBottomNavBar (+ _NavItem, _CenterActionButton)
 //
-// NOTE: Navigation and backend logic are NOT implemented here.
-//       Every place that needs them is marked with a "TODO".
+// NOTE: Backend integration is not implemented here.
 // ============================================================================
 
 import 'package:flutter/material.dart';
+import 'package:hello_ensia/screens/communities/reported_item.dart';
+
 import '../../screens/communities/browseScreen.dart';
-import '../../profile/profile_screen.dart';
+import '../../profile/profile_screen.dart' hide ItemStatus;
 
 // ============================================================================
 // 1. COLORS
@@ -76,12 +77,16 @@ class JoinedCommunity {
   final String badgeLabel; // e.g. "Live now" / "Enterprise"
   final int newPostsToday; // number shown in "3 new posts today"
   final bool isHighlighted; // true -> red gradient card with a live dot
+  final List<ReportedItem> lostItems;
+  final List<ReportedItem> foundItems;
 
   const JoinedCommunity({
     required this.title,
     required this.locationLabel,
     required this.badgeLabel,
     required this.newPostsToday,
+    required this.lostItems,
+    required this.foundItems,
     this.isHighlighted = false,
   });
 
@@ -94,30 +99,144 @@ class JoinedCommunity {
 class DiscoverCommunity {
   final String name; // e.g. "Grand Mall"
   final String category; // e.g. "Shopping center"
+  final List<ReportedItem> lostItems;
+  final List<ReportedItem> foundItems;
 
-  const DiscoverCommunity({required this.name, required this.category});
+  const DiscoverCommunity({
+    required this.name,
+    required this.category,
+    required this.lostItems,
+    required this.foundItems,
+  });
 }
 
 // ---- Temporary sample data (UI preview only) -------------------------------
-const List<JoinedCommunity> _sampleJoined = [
+DateTime _reportedAt(Duration age) => DateTime.now().subtract(age);
+
+final List<JoinedCommunity> _sampleJoined = [
   JoinedCommunity(
     title: 'Ensia Campus',
     locationLabel: 'Mahelma',
     badgeLabel: 'Campus',
     newPostsToday: 3,
     isHighlighted: true,
+    lostItems: [
+      ReportedItem(
+        id: 'ensia-lost-1',
+        title: 'Black leather wallet',
+        category: ItemCategory.wallets,
+        location: 'Library',
+        reportedAt: _reportedAt(const Duration(hours: 2)),
+        status: ItemStatus.lost,
+      ),
+      ReportedItem(
+        id: 'ensia-lost-2',
+        title: 'Phone, blue case',
+        category: ItemCategory.phones,
+        location: 'Block B',
+        reportedAt: _reportedAt(const Duration(days: 1)),
+        status: ItemStatus.lost,
+      ),
+    ],
+    foundItems: [
+      ReportedItem(
+        id: 'ensia-found-1',
+        title: 'Car keys, red tag',
+        category: ItemCategory.keys,
+        location: 'Cafeteria',
+        reportedAt: _reportedAt(const Duration(hours: 5)),
+        status: ItemStatus.found,
+        description:
+            'Two keys and a red leather tag. Handed to nobody yet, kept safe by the finder.',
+        contactName: 'Finder name',
+      ),
+      ReportedItem(
+        id: 'ensia-found-2',
+        title: 'Laptop charger',
+        category: ItemCategory.tech,
+        location: 'Lecture hall A',
+        reportedAt: _reportedAt(const Duration(days: 2)),
+        status: ItemStatus.found,
+      ),
+    ],
   ),
   JoinedCommunity(
     title: 'Train Station EL Djamiaa',
     locationLabel: 'Sidi Abdallah',
     badgeLabel: 'Transport',
     newPostsToday: 1,
+    lostItems: [
+      ReportedItem(
+        id: 'station-lost-1',
+        title: 'Blue travel bag',
+        category: ItemCategory.bags,
+        location: 'Platform 2',
+        reportedAt: _reportedAt(const Duration(hours: 3)),
+        status: ItemStatus.lost,
+      ),
+    ],
+    foundItems: [
+      ReportedItem(
+        id: 'station-found-1',
+        title: 'Black umbrella',
+        category: ItemCategory.accessories,
+        location: 'Waiting area',
+        reportedAt: _reportedAt(const Duration(hours: 1)),
+        status: ItemStatus.found,
+      ),
+    ],
   ),
 ];
 
-const List<DiscoverCommunity> _sampleDiscover = [
-  DiscoverCommunity(name: 'Better Bodies Gym', category: 'Sports Center'),
-  DiscoverCommunity(name: 'CyberParc', category: 'Scientific institution'),
+final List<DiscoverCommunity> _sampleDiscover = [
+  DiscoverCommunity(
+    name: 'Better Bodies Gym',
+    category: 'Sports Center',
+    lostItems: [
+      ReportedItem(
+        id: 'gym-lost-1',
+        title: 'Water bottle',
+        category: ItemCategory.accessories,
+        location: 'Locker room',
+        reportedAt: _reportedAt(const Duration(hours: 4)),
+        status: ItemStatus.lost,
+      ),
+    ],
+    foundItems: [
+      ReportedItem(
+        id: 'gym-found-1',
+        title: 'Gym access card',
+        category: ItemCategory.accessories,
+        location: 'Reception',
+        reportedAt: _reportedAt(const Duration(minutes: 45)),
+        status: ItemStatus.found,
+      ),
+    ],
+  ),
+  DiscoverCommunity(
+    name: 'CyberParc',
+    category: 'Scientific institution',
+    lostItems: [
+      ReportedItem(
+        id: 'cyberparc-lost-1',
+        title: 'USB flash drive',
+        category: ItemCategory.tech,
+        location: 'Building C',
+        reportedAt: _reportedAt(const Duration(days: 1)),
+        status: ItemStatus.lost,
+      ),
+    ],
+    foundItems: [
+      ReportedItem(
+        id: 'cyberparc-found-1',
+        title: 'Laptop charger',
+        category: ItemCategory.tech,
+        location: 'Main hall',
+        reportedAt: _reportedAt(const Duration(hours: 2)),
+        status: ItemStatus.found,
+      ),
+    ],
+  ),
 ];
 
 // ============================================================================
@@ -134,6 +253,38 @@ class HomePage extends StatelessWidget {
 
   // Space reserved at the bottom so the last item is not hidden by the nav bar.
   static const double _bottomSpacing = 120;
+
+  void _openCommunity(
+    BuildContext context, {
+    required String communityName,
+    required bool isLive,
+    required List<ReportedItem> lostItems,
+    required List<ReportedItem> foundItems,
+  }) {
+    Navigator.push<void>(
+      context,
+      PageRouteBuilder<void>(
+        pageBuilder: (context, animation, secondaryAnimation) =>
+            CommunityBrowsePage(
+              communityName: communityName,
+              isLive: isLive,
+              lostItems: lostItems,
+              foundItems: foundItems,
+            ),
+        transitionsBuilder: (context, animation, secondaryAnimation, child) {
+          final tween = Tween(
+            begin: const Offset(1, 0),
+            end: Offset.zero,
+          ).chain(CurveTween(curve: Curves.easeInOutCubicEmphasized));
+          return SlideTransition(
+            position: animation.drive(tween),
+            child: child,
+          );
+        },
+        transitionDuration: const Duration(milliseconds: 500),
+      ),
+    );
+  }
 
   void _showPostItemChoices(BuildContext context) {
     showModalBottomSheet<void>(
@@ -189,15 +340,22 @@ class HomePage extends StatelessWidget {
       backgroundColor: AppColors.background,
       bottomNavigationBar: HomeBottomNavBar(
         onHomeTap: () {},
-        onBrowseTap: () => Navigator.pushNamed(context, '/community-browse'),
+        onBrowseTap: () {
+          final community = _sampleJoined.first;
+          _openCommunity(
+            context,
+            communityName: community.title,
+            isLive: community.isHighlighted,
+            lostItems: community.lostItems,
+            foundItems: community.foundItems,
+          );
+        },
         onAddTap: () => _showPostItemChoices(context),
         onProfileTap: () {
-        Navigator.push(
-  context,
-  MaterialPageRoute(
-    builder: (context) =>const  ProfilePage(),
-  ),
-);
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (context) => const ProfilePage()),
+          );
         },
       ),
       // Stack lets us float the custom bottom navigation bar above the list.
@@ -231,44 +389,13 @@ class HomePage extends StatelessWidget {
                     padding: const EdgeInsets.only(bottom: 14),
                     child: JoinedCommunityCard(
                       community: community,
-                      onOpen: () {
-                        Navigator.push(
-                          context,
-                          PageRouteBuilder(
-                            pageBuilder:
-                                (context, animation, secondaryAnimation) =>
-                                    const CommunityBrowsePage(),
-                            transitionsBuilder:
-                                (
-                                  context,
-                                  animation,
-                                  secondaryAnimation,
-                                  child,
-                                ) {
-                                  const begin = Offset(
-                                    1.0,
-                                    0.0,
-                                  ); // Start from bottom
-                                  const end =
-                                      Offset.zero; // End at normal position
-                                  const curve = Curves.easeInOutCubicEmphasized;
-
-                                  var tween = Tween(
-                                    begin: begin,
-                                    end: end,
-                                  ).chain(CurveTween(curve: curve));
-
-                                  return SlideTransition(
-                                    position: animation.drive(tween),
-                                    child: child,
-                                  );
-                                },
-                            transitionDuration: const Duration(
-                              milliseconds: 500,
-                            ),
-                          ),
-                        );
-                      },
+                      onOpen: () => _openCommunity(
+                        context,
+                        communityName: community.title,
+                        isLive: community.isHighlighted,
+                        lostItems: community.lostItems,
+                        foundItems: community.foundItems,
+                      ),
                     ),
                   ),
                 ),
@@ -282,10 +409,13 @@ class HomePage extends StatelessWidget {
                     padding: const EdgeInsets.only(bottom: 12),
                     child: DiscoverCommunityTile(
                       community: community,
-                      onJoin: () {
-                        // TODO(backend): send a "join community" request, then
-                        // move this community into "Your communities".
-                      },
+                      onJoin: () => _openCommunity(
+                        context,
+                        communityName: community.name,
+                        isLive: false,
+                        lostItems: community.lostItems,
+                        foundItems: community.foundItems,
+                      ),
                     ),
                   ),
                 ),

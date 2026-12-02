@@ -30,6 +30,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:hello_ensia/features/auth/login_screen.dart';
+import 'package:hello_ensia/screens/communities/item_details_page.dart';
 
 // TODO: adjust this path/class name to match your real login page file.
 
@@ -114,6 +115,30 @@ class ProfileItem {
   });
 }
 
+IconData _profileCategoryIcon(String category) {
+  switch (category.toLowerCase()) {
+    case 'wallet':
+    case 'wallets':
+      return Icons.account_balance_wallet_outlined;
+    case 'phone':
+    case 'phones':
+      return Icons.smartphone_rounded;
+    case 'key':
+    case 'keys':
+      return Icons.vpn_key_outlined;
+    case 'bag':
+    case 'bags':
+      return Icons.shopping_bag_outlined;
+    case 'tech':
+      return Icons.power_outlined;
+    case 'document':
+    case 'documents':
+      return Icons.description_outlined;
+    default:
+      return Icons.category_outlined;
+  }
+}
+
 // ----------------------------------------------------------------------------
 // 3. THE PAGE
 // ----------------------------------------------------------------------------
@@ -149,8 +174,44 @@ class ProfilePage extends StatelessWidget {
     this.onItemTap,
   });
 
+  void _openItemDetails(BuildContext context, ProfileItem item) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => ItemDetailsPage(
+          title: item.title,
+          category: item.category,
+          categoryIcon: _profileCategoryIcon(item.category),
+          location: item.place,
+          reportedAt: DateTime.now(),
+          isFound: item.status == ItemStatus.found,
+          showContactSection: false,
+        ),
+      ),
+    );
+  }
+
+  void _openAllItems(
+    BuildContext context, {
+    required String title,
+    required List<ProfileItem> items,
+    required ValueChanged<ProfileItem> onItemTap,
+  }) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => ProfileItemsPage(
+          title: title,
+          items: items,
+          onItemTap: onItemTap,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final handleItemTap =
+        onItemTap ?? (item) => _openItemDetails(context, item);
+
     return Scaffold(
       backgroundColor: _C.background,
       // SafeArea keeps content away from the status bar / notch.
@@ -209,19 +270,31 @@ class ProfilePage extends StatelessWidget {
             SliverToBoxAdapter(
               child: _SectionHeader(
                 title: 'Your posted items',
-                onSeeAllTap: onSeeAllPostedTap,
+                onSeeAllTap: onSeeAllPostedTap ??
+                    () => _openAllItems(
+                      context,
+                      title: 'Your posted items',
+                      items: postedItems,
+                      onItemTap: handleItemTap,
+                    ),
               ),
             ),
-            _ItemsSliver(items: postedItems, onItemTap: onItemTap),
+            _ItemsSliver(items: postedItems, onItemTap: handleItemTap),
 
             // ---- Section 2: lost items ------------------------------------
             SliverToBoxAdapter(
               child: _SectionHeader(
                 title: 'Your lost items',
-                onSeeAllTap: onSeeAllLostTap,
+                onSeeAllTap: onSeeAllLostTap ??
+                    () => _openAllItems(
+                      context,
+                      title: 'Your lost items',
+                      items: lostItems,
+                      onItemTap: handleItemTap,
+                    ),
               ),
             ),
-            _ItemsSliver(items: lostItems, onItemTap: onItemTap),
+            _ItemsSliver(items: lostItems, onItemTap: handleItemTap),
 
             // ---- Logout button, centered at the bottom of the page --------
             SliverToBoxAdapter(
@@ -252,6 +325,88 @@ class ProfilePage extends StatelessWidget {
     Navigator.push(
       context,
       MaterialPageRoute(builder: (_) => LoginScreen()),
+    );
+  }
+}
+
+class ProfileItemsPage extends StatelessWidget {
+  const ProfileItemsPage({
+    super.key,
+    required this.title,
+    required this.items,
+    required this.onItemTap,
+  });
+
+  final String title;
+  final List<ProfileItem> items;
+  final ValueChanged<ProfileItem> onItemTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: _C.background,
+      body: SafeArea(
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(_S.lg, _S.lg, _S.lg, _S.md),
+              child: Row(
+                children: [
+                  IconButton(
+                    onPressed: () => Navigator.of(context).maybePop(),
+                    tooltip: 'Back to profile',
+                    icon: const Icon(
+                      Icons.arrow_back_ios_new_rounded,
+                      color: _C.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(width: _S.sm),
+                  Expanded(
+                    child: Text(
+                      title,
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 24,
+                        fontWeight: FontWeight.w800,
+                        color: _C.textPrimary,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: items.isEmpty
+                  ? Center(
+                      child: Text(
+                        'No items yet',
+                        style: GoogleFonts.plusJakartaSans(
+                          color: _C.textSecondary,
+                          fontSize: 15,
+                        ),
+                      ),
+                    )
+                  : ListView.separated(
+                      padding: const EdgeInsets.fromLTRB(
+                        _S.lg,
+                        0,
+                        _S.lg,
+                        _S.lg,
+                      ),
+                      itemCount: items.length,
+                      separatorBuilder: (_, __) =>
+                          const SizedBox(height: _S.md),
+                      itemBuilder: (context, index) {
+                        final item = items[index];
+                        return _ItemTile(
+                          item: item,
+                          onTap: () => onItemTap(item),
+                        );
+                      },
+                    ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

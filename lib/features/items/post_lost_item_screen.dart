@@ -23,6 +23,7 @@ class _PostLostItemScreenState extends State<PostLostItemScreen> {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
   final _locationController = TextEditingController();
+  final _communityNameController = TextEditingController();
   final _descriptionController = TextEditingController();
   final _contactNameController = TextEditingController();
   final _contactController = TextEditingController();
@@ -35,6 +36,7 @@ class _PostLostItemScreenState extends State<PostLostItemScreen> {
   void dispose() {
     _nameController.dispose();
     _locationController.dispose();
+    _communityNameController.dispose();
     _descriptionController.dispose();
     _contactNameController.dispose();
     _contactController.dispose();
@@ -107,6 +109,7 @@ class _PostLostItemScreenState extends State<PostLostItemScreen> {
       category: _selectedCategory!,
       name: _nameController.text.trim(),
       location: _locationController.text.trim(),
+      communityName: _communityNameController.text.trim(),
       dateLost: _dateLost!,
       description: _descriptionController.text.trim(),
       contactName: _contactNameController.text.trim(),
@@ -172,6 +175,14 @@ class _PostLostItemScreenState extends State<PostLostItemScreen> {
                 hint: 'University Library',
                 validator: (value) =>
                     LostItemValidator.requiredValue(value, 'Location'),
+              ),
+              const SizedBox(height: 16),
+              CustomTextField(
+                controller: _communityNameController,
+                label: 'Community name',
+                hint: 'e.g. Ensia Campus',
+                validator: (value) =>
+                    LostItemValidator.requiredValue(value, 'Community name'),
               ),
               const SizedBox(height: 16),
               CustomTextField(
